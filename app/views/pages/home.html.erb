@@ -1,0 +1,135 @@
+<div class="page-wrapper">
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <span class="logo">⚡ AgileCards</span>
+      <span class="subtitle">Master Agile, one card at a time</span>
+    </div>
+  </header>
+
+  <!-- Progress -->
+  <div class="container">
+    <div class="progress-row">
+      <span class="progress-label" id="progress-label">Card 1 of 15</span>
+      <div class="progress-bar">
+        <div class="progress-bar__fill" id="progress-fill" style="width: 6%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flashcard -->
+  <div class="flashcard-container">
+    <div class="flashcard" id="flashcard">
+
+      <!-- Front -->
+      <div class="flashcard__face flashcard__front">
+        <span class="category-badge" id="front-category"></span>
+        <h2 class="term" id="front-term"></h2>
+        <p class="hint">Tap the card to reveal the definition</p>
+        <div class="flip-icon">↕</div>
+      </div>
+
+      <!-- Back -->
+      <div class="flashcard__face flashcard__back">
+        <span class="category-badge" id="back-category"></span>
+        <h2 class="term" id="back-term"></h2>
+        <p class="definition" id="back-definition"></p>
+        <div class="flip-icon">↕</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="btn-group">
+    <button class="btn btn-secondary" id="btn-prev" onclick="prevCard()">← Previous</button>
+    <button class="btn btn-primary" onclick="flipCard()">Flip Card</button>
+    <button class="btn btn-secondary" id="btn-next" onclick="nextCard()">Next →</button>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p class="text-muted">AgileCards · Built with Ruby on Rails</p>
+  </footer>
+
+</div>
+
+<script>
+  const CARDS = [
+    { term: "Agile",             category: "General", definition: "An iterative and incremental approach to software development emphasizing flexibility, collaboration, and customer feedback." },
+    { term: "Agile Manifesto",   category: "General", definition: "A document with 4 values and 12 principles guiding Agile practices — individuals & interactions over processes & tools." },
+    { term: "Product Backlog",   category: "Scrum",   definition: "A prioritized list of features, user stories, and bug fixes maintained by the Product Owner." },
+    { term: "Sprint",            category: "Scrum",   definition: "A time-boxed iteration — usually 1–4 weeks — where a Scrum team commits to delivering a working product increment." },
+    { term: "Scrum",             category: "Scrum",   definition: "A lightweight framework using roles (PO, SM, Dev Team), events (Sprint, Daily Scrum), and artifacts (Backlog, Increment)." },
+    { term: "User Story",        category: "General", definition: "A short description in the format: 'As a [user], I want [feature] so that [benefit].' Captures requirements from a user's perspective." },
+    { term: "Acceptance Criteria", category: "General", definition: "Conditions that must be met for a user story to be considered complete. Acts as a contract between the team and stakeholders." },
+    { term: "Daily Scrum",       category: "Scrum",   definition: "A 15-minute daily stand-up for the dev team to sync on progress, plans, and blockers." },
+    { term: "Backlog Refinement", category: "Scrum",  definition: "An ongoing process of adding detail, estimates, and ordering to backlog items before they enter a sprint." },
+    { term: "Velocity",          category: "Scrum",   definition: "A measure of work completed per sprint, expressed in story points. Used to forecast future sprint capacity." },
+    { term: "Definition of Done", category: "Scrum",  definition: "A shared team agreement on what 'done' means — typically includes coded, tested, reviewed, and deployed to staging." },
+    { term: "Kanban",            category: "Kanban",  definition: "A method focused on visualizing workflow, limiting work-in-progress (WIP), and managing flow continuously." },
+    { term: "Extreme Programming", category: "XP",    definition: "An Agile method emphasizing technical practices like pair programming, test-driven development (TDD), and continuous integration." },
+    { term: "Retrospective",     category: "Scrum",   definition: "A meeting at sprint end where the team inspects their process and plans improvements for the next sprint." },
+    { term: "Burndown Chart",    category: "Scrum",   definition: "A visual chart showing remaining work (story points or tasks) over time during a sprint. Ideal trend is a downward slope to zero." }
+  ];
+
+  let currentIndex = 0;
+
+  function renderCard(index) {
+    const card = CARDS[index];
+
+    // Unflip first (reset to front face)
+    const flashcard = document.getElementById('flashcard');
+    flashcard.classList.remove('is-flipped');
+
+    // Small delay so unflip animation completes before content swaps
+    setTimeout(() => {
+      document.getElementById('front-term').textContent     = card.term;
+      document.getElementById('front-category').textContent = card.category;
+      document.getElementById('back-term').textContent      = card.term;
+      document.getElementById('back-category').textContent  = card.category;
+      document.getElementById('back-definition').textContent = card.definition;
+    }, 150);
+
+    // Progress bar
+    const progress = ((index + 1) / CARDS.length) * 100;
+    document.getElementById('progress-fill').style.width  = progress + '%';
+    document.getElementById('progress-label').textContent = `Card ${index + 1} of ${CARDS.length}`;
+
+    // Disable/enable Prev & Next buttons at boundaries
+    document.getElementById('btn-prev').disabled = index === 0;
+    document.getElementById('btn-next').disabled = index === CARDS.length - 1;
+  }
+
+  function flipCard() {
+    document.getElementById('flashcard').classList.toggle('is-flipped');
+  }
+
+  function nextCard() {
+    if (currentIndex < CARDS.length - 1) {
+      currentIndex++;
+      renderCard(currentIndex);
+    }
+  }
+
+  function prevCard() {
+    if (currentIndex > 0) {
+      currentIndex--;
+      renderCard(currentIndex);
+    }
+  }
+
+  // Flip on card click
+  document.getElementById('flashcard').addEventListener('click', flipCard);
+
+  // Keyboard navigation — like hotkey shortcuts in a desktop app
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') nextCard();
+    if (e.key === 'ArrowLeft')  prevCard();
+    if (e.key === ' ')          { e.preventDefault(); flipCard(); }
+  });
+
+  // Init first card
+  renderCard(0);
+</script>
